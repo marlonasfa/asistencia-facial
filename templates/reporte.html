@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reporte de Asistencia - UPSJB</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="{{ url_for('static', filename='estilos.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark bg-primary sticky-top shadow-sm">
+    <div class="container-fluid">
+        <span class="navbar-brand mb-0 h1">
+            <i class="bi bi-file-earmark-text"></i> Reporte de Asistencia
+        </span>
+        <a href="/" class="btn btn-outline-light btn-sm">
+            <i class="bi bi-house"></i> Volver
+        </a>
+    </div>
+</nav>
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Filtrar por fecha:</label>
+            <input type="date" id="filtroFecha" class="form-control">
+        </div>
+        <div class="col-md-6">
+            <button class="btn btn-primary w-100 mt-4" id="btnDescargar">
+                <i class="bi bi-download"></i> Descargar CSV
+            </button>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-table"></i> Asistencia del día: <span id="fechaActual">{{ fecha_filtro }}</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if datos %}
+            <div class="table-responsive">
+                <table class="table table-hover table-striped">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>#</th>
+                            <th>Estudiante</th>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for idx, fila in enumerate(datos) %}
+                        <tr>
+                            <td><badge class="badge bg-primary">{{ idx + 1 }}</badge></td>
+                            <td><strong>{{ fila[1] }}</strong></td>
+                            <td>{{ fila[2] }}</td>
+                            <td>{{ fila[3] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="alert alert-success mt-3">
+                <i class="bi bi-check-circle"></i> Total de asistencias: <strong>{{ datos|length }}</strong>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-circle"></i> No hay registros para esta fecha.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- BOOTSTRAP SCRIPT -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// Filtro de fecha
+document.getElementById('filtroFecha').valueAsDate = new Date();
+document.getElementById('filtroFecha').addEventListener('change', function() {
+    window.location.href = '/reporte?fecha=' + this.value;
+});
+
+// Descargar CSV
+document.getElementById('btnDescargar').addEventListener('click', function() {
+    const fecha = document.getElementById('filtroFecha').value;
+    window.location.href = '/api/reporte?fecha=' + fecha;
+});
+</script>
+
+</body>
+</html>
